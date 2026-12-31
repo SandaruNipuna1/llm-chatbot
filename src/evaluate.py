@@ -76,12 +76,8 @@ def main() -> None:
                 "reference_answer",
                 "base_answer",
                 "adapter_answer",
-                "base_correctness_1_5",
-                "adapter_correctness_1_5",
-                "base_usefulness_1_5",
-                "adapter_usefulness_1_5",
-                "base_instruction_following_1_5",
-                "adapter_instruction_following_1_5",
+                "base_overall_1_5",
+                "adapter_overall_1_5",
                 "notes",
             ],
         )
@@ -104,12 +100,8 @@ def main() -> None:
             writer.writerow(
                 {
                     **result,
-                    "base_correctness_1_5": "",
-                    "adapter_correctness_1_5": "",
-                    "base_usefulness_1_5": "",
-                    "adapter_usefulness_1_5": "",
-                    "base_instruction_following_1_5": "",
-                    "adapter_instruction_following_1_5": "",
+                    "base_overall_1_5": "",
+                    "adapter_overall_1_5": "",
                     "notes": "",
                 }
             )
