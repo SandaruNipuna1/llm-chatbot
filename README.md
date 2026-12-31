@@ -18,6 +18,7 @@ Requires Python 3.10+ and a machine with enough memory for the selected base mod
 python3.12 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m src.validate_data
 python -m src.train
 python -m streamlit run app.py
 ```
@@ -25,6 +26,8 @@ python -m streamlit run app.py
 On Windows PowerShell, create and activate the environment with `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1`, then run the same three install/train/run commands above.
 
 The training script saves adapter weights under `models/general_chatbot_lora/`. The app loads them from there. The included adapter requires the exact base model shown below. To use another model, set `BASE_MODEL` before both training and running the app, then retrain the adapter.
+
+Training uses seed 42 and the same system prompt as the app. The adapter currently checked into this repository predates that prompt alignment; retrain it with the current script before treating it as the output of the documented training recipe. The app keeps up to five complete turns, rejects messages over 8,000 characters, and has a Clear chat button.
 
 ```bash
 BASE_MODEL=Qwen/Qwen2.5-0.5B-Instruct python -m src.train
@@ -35,16 +38,20 @@ In Windows PowerShell, set it with `$env:BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruc
 ## Improve the model responsibly
 
 1. Add varied, high-quality examples to `data/train.jsonl`, one JSON object per line. Each object has a `messages` array with `user` and `assistant` turns.
-2. Keep validation examples separate in `data/eval.jsonl`; they are used for model selection, so do not treat them as a final unbiased test.
-3. Run training again, then inspect the validation prompts in the app.
-4. For a quality claim, create a separate, untouched test set and compare the base model and adapter on the same prompts. Record factual accuracy, usefulness, and hallucinations.
+2. Keep validation examples separate in `data/eval.jsonl`; they are used for model selection, so do not treat them as a final unbiased test. Three examples are far too few for reliable selection.
+3. Run `python -m src.validate_data` to check JSONL structure and duplicate prompts. `data/test.jsonl` is a small starter holdout for manual review. It was added after the current training run and is not used by training. Add more representative cases and score base and adapter answers on the same prompts for a meaningful comparison.
+4. Record factual accuracy, usefulness, instruction following, and hallucinations. Treat this starter test set as illustrative, not statistically reliable.
 5. Add examples for failure cases rather than just increasing the number of near-duplicates.
 
 ## Training run in this project
 
-The included adapter was trained from `Qwen/Qwen2.5-0.5B-Instruct` on 38 general-purpose conversations for 3 epochs. Training applies loss to assistant replies, while user messages provide context. In the latest run, validation loss decreased from 2.50 after epoch 1 to 2.42 after epoch 3. The three examples in `data/eval.jsonl` are validation data used for model selection; they are too few to establish general chatbot quality. No independent test-set comparison is included, so the project makes no claim that fine-tuning improved answers. These loss values use assistant-reply tokens and should not be compared with earlier runs that trained on whole conversations.
+The included adapter was trained from `Qwen/Qwen2.5-0.5B-Instruct` on 38 general-purpose conversations for 3 epochs. Training applies loss to assistant replies, while user messages provide context. In that run, validation loss decreased from 2.50 after epoch 1 to 2.42 after epoch 3. The three validation examples are too few to establish general chatbot quality. No base-versus-adapter test comparison is included, so the project makes no claim that fine-tuning improved answers. These loss values describe the checked-in adapter and don’t apply to future retraining runs.
 
 The starter dataset is intentionally small and is for demonstrating the workflow, not for claiming a production-quality model. Model quality depends on the data, base model, hardware, and evaluation. Review the model card and license for any base model before distributing an adapter.
+
+## Licensing
+
+The project code is licensed under MIT; see `LICENSE`. The base model and its weights are separately licensed by their publisher. Check the Qwen model card and license before redistributing model-derived files or using this project commercially. The app downloads the base tokenizer, so tokenizer copies emitted during training are not needed in this repository.
 
 ## Project layout
 

@@ -11,6 +11,13 @@ from trl import SFTConfig, SFTTrainer
 ROOT = Path(__file__).resolve().parents[1]
 BASE_MODEL = os.getenv("BASE_MODEL", "Qwen/Qwen2.5-0.5B-Instruct")
 OUTPUT_DIR = ROOT / "models" / "general_chatbot_lora"
+SEED = 42
+SYSTEM_PROMPT = (
+    "You are a helpful general-purpose chatbot. Respond naturally to questions "
+    "and everyday tasks using clear, concise language. Ask a focused follow-up "
+    "when important details are missing, and be honest when you are unsure. "
+    "Do not invent facts."
+)
 
 
 def to_prompt_completion(example: dict) -> dict:
@@ -22,7 +29,13 @@ def to_prompt_completion(example: dict) -> dict:
         or messages[1].get("role") != "assistant"
     ):
         raise ValueError("Each training row must contain one user message and one assistant reply.")
-    return {"prompt": [messages[0]], "completion": [messages[1]]}
+    return {
+        "prompt": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            messages[0],
+        ],
+        "completion": [messages[1]],
+    }
 
 
 def main() -> None:
@@ -44,6 +57,8 @@ def main() -> None:
     )
     config = SFTConfig(
         output_dir=str(OUTPUT_DIR),
+        seed=SEED,
+        data_seed=SEED,
         num_train_epochs=3,
         per_device_train_batch_size=1,
         per_device_eval_batch_size=1,

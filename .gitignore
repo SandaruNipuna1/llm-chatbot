@@ -6,7 +6,4 @@ models/general_chatbot_lora/checkpoint-*/
 models/general_chatbot_lora/training_args.bin
 .model_cache/
 .env
-
-# Python cache
-__pycache__/
-*.py[cod]
+outputs/

@@ -18,6 +18,25 @@ SYSTEM_PROMPT = (
     "when important details are missing, and be honest when you are unsure. "
     "Do not invent facts."
 )
+MAX_INPUT_CHARS = 8_000
+MAX_CONTEXT_TURNS = 5
+
+
+def recent_complete_turns(messages: list[dict], max_turns: int = MAX_CONTEXT_TURNS) -> list[dict]:
+    """Return the newest complete user/assistant turns, plus a pending user prompt."""
+    pending_user = messages[-1] if messages and messages[-1].get("role") == "user" else None
+    history = messages[:-1] if pending_user is not None else messages
+    complete = []
+    pending = None
+    for message in history:
+        if message.get("role") == "user":
+            pending = message
+        elif message.get("role") == "assistant" and pending is not None:
+            complete.extend((pending, message))
+            pending = None
+    completed_turn_limit = max_turns - (1 if pending_user is not None else 0)
+    tail = complete[-completed_turn_limit * 2 :] if completed_turn_limit else []
+    return tail + ([pending_user] if pending_user is not None else [])
 
 
 @st.cache_resource(show_spinner="Loading the language model…")
@@ -54,7 +73,14 @@ for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
+if st.button("Clear chat"):
+    st.session_state.messages = []
+    st.rerun()
+
 if prompt := st.chat_input("Type a message…"):
+    if len(prompt) > MAX_INPUT_CHARS:
+        st.error(f"Please keep messages under {MAX_INPUT_CHARS:,} characters.")
+        st.stop()
     st.session_state.messages.append({"role": "user", "content": prompt})
     with st.chat_message("user"):
         st.markdown(prompt)
@@ -62,7 +88,7 @@ if prompt := st.chat_input("Type a message…"):
     try:
         tokenizer, model = load_model()
         conversation = [{"role": "system", "content": SYSTEM_PROMPT}]
-        conversation.extend(st.session_state.messages[-10:])
+        conversation.extend(recent_complete_turns(st.session_state.messages))
         inputs = tokenizer.apply_chat_template(
             conversation,
             tokenize=True,
@@ -78,7 +104,11 @@ if prompt := st.chat_input("Type a message…"):
                     do_sample=True,
                     temperature=0.7,
                     top_p=0.9,
-                    pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
+                    pad_token_id=(
+                        tokenizer.pad_token_id
+                        if tokenizer.pad_token_id is not None
+                        else tokenizer.eos_token_id
+                    ),
                 )
                 answer = tokenizer.decode(
                     output[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True
