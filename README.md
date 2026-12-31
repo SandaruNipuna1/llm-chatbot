@@ -45,7 +45,7 @@ In Windows PowerShell, set it with `$env:BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruc
 
 ## Training run in this project
 
-The included adapter was trained from `Qwen/Qwen2.5-0.5B-Instruct` on 38 general-purpose conversations for 3 epochs. Training applies loss to assistant replies, while user messages provide context. In that run, validation loss decreased from 2.50 after epoch 1 to 2.42 after epoch 3. The three validation examples are too few to establish general chatbot quality. No base-versus-adapter test comparison is included, so the project makes no claim that fine-tuning improved answers. These loss values describe the checked-in adapter and don’t apply to future retraining runs.
+The included adapter was trained from `Qwen/Qwen2.5-0.5B-Instruct` on 38 general-purpose conversations for 3 epochs with seed 42. Training applies loss to assistant replies, while user messages provide context. In this run, validation loss decreased from 2.43 after epoch 1 to 2.29 after epoch 3. The three validation examples are too few to establish general chatbot quality. No base-versus-adapter test comparison is included, so the project makes no claim that fine-tuning improved answers. These loss values describe the checked-in adapter and don’t apply to future retraining runs.
 
 The starter dataset is intentionally small and is for demonstrating the workflow, not for claiming a production-quality model. Model quality depends on the data, base model, hardware, and evaluation. Review the model card and license for any base model before distributing an adapter.
 

@@ -1,38 +1,62 @@
 ---
 base_model: Qwen/Qwen2.5-0.5B-Instruct
 library_name: peft
+model_name: general_chatbot_lora
 tags:
+- base_model:adapter:Qwen/Qwen2.5-0.5B-Instruct
 - lora
-- supervised-fine-tuning
+- sft
+- transformers
+- trl
+licence: license
 pipeline_tag: text-generation
 ---
 
-# General Chatbot LoRA Adapter
+# Model Card for general_chatbot_lora
 
-This adapter was fine-tuned from [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) using supervised fine-tuning and LoRA. It is a small educational experiment, not a newly trained foundation model or a quality-validated general assistant.
+This model is a fine-tuned version of [Qwen/Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
+It has been trained using [TRL](https://github.com/huggingface/trl).
 
-## Use with Transformers
-
-Run from the project root after installing `requirements.txt`:
+## Quick start
 
 ```python
-import torch
-from peft import PeftModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
+from transformers import pipeline
 
-base = "Qwen/Qwen2.5-0.5B-Instruct"
-adapter = "models/general_chatbot_lora"
-tokenizer = AutoTokenizer.from_pretrained(base)
-model = AutoModelForCausalLM.from_pretrained(base, torch_dtype="auto")
-model = PeftModel.from_pretrained(model, adapter)
-
-messages = [{"role": "user", "content": "Hello!"}]
-inputs = tokenizer.apply_chat_template(
-    messages, add_generation_prompt=True, return_tensors="pt", return_dict=True
-)
-with torch.inference_mode():
-    output = model.generate(**inputs, max_new_tokens=128)
-print(tokenizer.decode(output[0][inputs["input_ids"].shape[-1]:], skip_special_tokens=True))
+question = "If you had a time machine, but could only go to the past or the future once and never return, which would you choose and why?"
+generator = pipeline("text-generation", model="None", device="cuda")
+output = generator([{"role": "user", "content": question}], max_new_tokens=128, return_full_text=False)[0]
+print(output["generated_text"])
 ```
 
-The adapter must be loaded on the same base model it was trained against. See the project README for training data and evaluation limitations.
+## Training procedure
+
+ 
+
+
+
+This model was trained with SFT.
+
+### Framework versions
+
+- PEFT 0.22.0
+- TRL: 0.29.1
+- Transformers: 4.57.6
+- Pytorch: 2.8.0
+- Datasets: 5.0.1
+- Tokenizers: 0.22.2
+
+## Citations
+
+
+
+Cite TRL as:
+    
+```bibtex
+@software{vonwerra2020trl,
+  title   = {{TRL: Transformers Reinforcement Learning}},
+  author  = {von Werra, Leandro and Belkada, Younes and Tunstall, Lewis and Beeching, Edward and Thrush, Tristan and Lambert, Nathan and Huang, Shengyi and Rasul, Kashif and Gallouédec, Quentin},
+  license = {Apache-2.0},
+  url     = {https://github.com/huggingface/trl},
+  year    = {2020}
+}
+```

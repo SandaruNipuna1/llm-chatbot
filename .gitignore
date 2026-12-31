@@ -4,6 +4,13 @@ __pycache__/
 *.py[cod]
 models/general_chatbot_lora/checkpoint-*/
 models/general_chatbot_lora/training_args.bin
+models/general_chatbot_lora/added_tokens.json
+models/general_chatbot_lora/chat_template.jinja
+models/general_chatbot_lora/merges.txt
+models/general_chatbot_lora/special_tokens_map.json
+models/general_chatbot_lora/tokenizer.json
+models/general_chatbot_lora/tokenizer_config.json
+models/general_chatbot_lora/vocab.json
 .model_cache/
 .env
 outputs/
