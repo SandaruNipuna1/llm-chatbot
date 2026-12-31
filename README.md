@@ -39,8 +39,8 @@ In Windows PowerShell, set it with `$env:BASE_MODEL = "Qwen/Qwen2.5-0.5B-Instruc
 
 1. Add varied, high-quality examples to `data/train.jsonl`, one JSON object per line. Each object has a `messages` array with `user` and `assistant` turns.
 2. Keep validation examples separate in `data/eval.jsonl`; they are used for model selection, so do not treat them as a final unbiased test. Three examples are far too few for reliable selection.
-3. Run `python -m src.validate_data` to check JSONL structure and duplicate prompts. `data/test.jsonl` is a small starter holdout for manual review. It was added after the current training run and is not used by training. Add more representative cases and score base and adapter answers on the same prompts for a meaningful comparison.
-4. Record factual accuracy, usefulness, instruction following, and hallucinations. Treat this starter test set as illustrative, not statistically reliable.
+3. Run `python -m src.validate_data` to check JSONL structure and duplicate prompts. `data/test.jsonl` contains 100 starter holdout prompts for manual review. It is not used by training or model selection. The examples are a hand-built project check, not a representative benchmark.
+4. Compare base and adapter answers on these same prompts. Record factual accuracy, usefulness, instruction following, and hallucinations. Use a broader, independently reviewed set before making general quality claims.
 5. Add examples for failure cases rather than just increasing the number of near-duplicates.
 
 ## Training run in this project
