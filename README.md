@@ -75,3 +75,7 @@ models/general_chatbot_lora/ Fine-tuned LoRA adapter used by the app
 - Add data validation and a train/validation split for larger datasets.
 - Add retrieval over project-specific notes if the assistant needs frequently changing factual material; fine-tuning is better suited to response behavior than storing a changing knowledge base.
 - Deploy only after reviewing privacy, latency, model licensing, and failure handling.
+
+## Compare base and adapter
+
+Run `python -m src.evaluate` to generate both models’ answers for every prompt in `data/test.jsonl` using deterministic decoding. It writes `outputs/test_comparison.jsonl` and a blank manual rubric at `outputs/test_score_sheet.csv`. Score correctness, usefulness, and instruction following from 1 to 5; higher is better. The generated outputs and scores are local artifacts and are ignored by Git.
